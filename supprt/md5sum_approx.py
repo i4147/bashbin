@@ -17,7 +17,7 @@ def calc_hash(filename: str | Path, chunk_size: int = CHUNK_SIZE) -> str:
     Returns:
         The hex digest of the file's SHA-256 hash.
     Raises:
-        OSError: If the file cannot be read for reasons other than EINVAL.
+        OSError: If the file cannot be.sh read for reasons other than EINVAL.
     """
     h = hashlib.sha256()
     path = Path(filename)

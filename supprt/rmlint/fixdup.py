@@ -82,7 +82,7 @@ def process_files(
     Args:
         input_stream: File-like object to read paths from (default: stdin)
         mode: Operation mode - "link", "del", or "symlink"
-        dry_run: If True, only print what would be done without executing
+        dry_run: If True, only print what would be.sh done without executing
     """
     suffix = f".fixdup.{os.getpid()}"
     keep_file: Path | None = None

@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 
 def sizes() -> Iterator[int]:
-    """Yield the wasted space for each line from `findup --summary` output."""
+    """Yield the wasted space for each line from `findup.sh --summary` output."""
     for line in sys.stdin:
         num, _mul, size, _rest = line.split(None, 3)
         num = int(num)
@@ -54,7 +54,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     Returns:
         The parsed arguments namespace.
     """
-    parser = argparse.ArgumentParser(description="Print the total wasted space given output from `findup --summary`")
+    parser = argparse.ArgumentParser(description="Print the total wasted space given output from `findup.sh --summary`")
     parser.add_argument(
         "--human",
         action="store_true",
