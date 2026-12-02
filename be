@@ -1,1 +1,1 @@
-be.sh
+be.zsh

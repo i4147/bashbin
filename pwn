@@ -1,1 +1,1 @@
-pwn.sh
+pwn.zsh

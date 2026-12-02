@@ -1,1 +1,1 @@
-nf.sh
+nf.zsh
