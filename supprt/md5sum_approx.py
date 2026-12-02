@@ -2,8 +2,9 @@
 import errno
 import hashlib
 import locale
-import sys
 from pathlib import Path
+import sys
+
 
 CHUNK_SIZE: int = 32768
 locale.setlocale(locale.LC_ALL, "")

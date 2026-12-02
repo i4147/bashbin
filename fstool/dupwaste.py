@@ -1,8 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/env python
 import argparse
+from collections.abc import Iterator
 import locale
 import sys
-from collections.abc import Iterator
 
 
 def sizes() -> Iterator[int]:

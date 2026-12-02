@@ -7,9 +7,10 @@ Reads file paths from stdin, groups consecutive duplicates, and either:
 """
 
 import os
-import sys
 from pathlib import Path
+import sys
 from typing import Literal, TextIO
+
 
 # Type aliases
 Mode = Literal["link", "del", "symlink"]

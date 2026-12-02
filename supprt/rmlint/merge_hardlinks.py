@@ -10,6 +10,7 @@ already fully hardlinked together.
 import os
 import sys
 
+
 last_size: str = ""
 last_inode: tuple[str, str] = ("", "")
 group_to_check: list[str] = []
