@@ -18,7 +18,7 @@ fi
 
 # Termux optimization: Ensure we use Termux's local temp directory
 # Fall back to standard home directory tmp if $PREFIX isn't populated
-TMP_DIR="${PREFIX:-/data/data/com.termux/files/usr}/tmp"
+TMP_DIR="${PREFIX:-#!/data/data/com.termux/files/usr}/tmp"
 mkdir -p "$TMP_DIR"
 
 # Create a temporary file safely within Termux boundaries

@@ -1,6 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/zsh
-setopt SH_WORD_SPLIT GLOB_SUBST
-unsetopt NOMATCH
+#!/data/data/com.termux/files/usr/bin/bash
 set -e
 usage() {
 	prog=$(basename "$0")

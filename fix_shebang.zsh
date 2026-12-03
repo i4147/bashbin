@@ -5,9 +5,9 @@ unsetopt NOMATCH
 
 set -euo pipefail
 
-# In Termux, $PREFIX is set (e.g. /data/data/com.termux/files/usr).
+# In Termux, $PREFIX is set (e.g. #!/data/data/com.termux/files/usr).
 # Fall back to the default path if not set.
-prefix="${PREFIX:-/data/data/com.termux/files/usr}"
+prefix="${PREFIX:-#!/data/data/com.termux/files/usr}"
 new_shebang="#!${prefix}/bin/env python"
 
 shopt -s nullglob

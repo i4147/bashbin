@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/zsh
+#!/data/data/com.termux/files/usr/bin/bash
 setopt SH_WORD_SPLIT GLOB_SUBST
 unsetopt NOMATCH
 if [ "$1" = "-g" ]; then

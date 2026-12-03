@@ -4,7 +4,7 @@ unsetopt NOMATCH
 # Wrapper that pretends this 32-bit ARMv8 userspace is plain armv7,
 # so tools like maturin stop choking on "armv8l".
 
-REAL_UNAME=/data/data/com.termux/files/usr/bin/uname
+REAL_UNAME=#!/data/data/com.termux/files/usr/bin/uname
 
 # If no args, uname defaults to -s
 if [ $# -eq 0 ]; then

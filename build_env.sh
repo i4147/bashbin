@@ -1,5 +1,4 @@
-#!/usr/bin/env bash
-
+#!/data/data/com.termux/files/usr/bin/bash
 ###############################################################################
 # Termux Native Build Environment
 # Compatible architectures: aarch64, arm, i686, x86_64
@@ -8,26 +7,26 @@
 
 # Detect architecture and assign the correct Android target triple
 case "$(uname -m)" in
-  aarch64)
-    export TERMUX_ARCH="aarch64"
-    export TERMUX_TARGET="aarch64-linux-android"
-    ;;
-  armv7l|armv8l)
-    export TERMUX_ARCH="arm"
-    export TERMUX_TARGET="armv7a-linux-androideabi"
-    ;;
-  i686)
-    export TERMUX_ARCH="i686"
-    export TERMUX_TARGET="i686-linux-android"
-    ;;
-  x86_64)
-    export TERMUX_ARCH="x86_64"
-    export TERMUX_TARGET="x86_64-linux-android"
-    ;;
-  *)
-    echo "Unsupported architecture: $(uname -m)"
-    return 1
-    ;;
+aarch64)
+	export TERMUX_ARCH="aarch64"
+	export TERMUX_TARGET="aarch64-linux-android"
+	;;
+armv7l | armv8l)
+	export TERMUX_ARCH="arm"
+	export TERMUX_TARGET="armv7a-linux-androideabi"
+	;;
+i686)
+	export TERMUX_ARCH="i686"
+	export TERMUX_TARGET="i686-linux-android"
+	;;
+x86_64)
+	export TERMUX_ARCH="x86_64"
+	export TERMUX_TARGET="x86_64-linux-android"
+	;;
+*)
+	echo "Unsupported architecture: $(uname -m)"
+	return 1
+	;;
 esac
 
 # Android API level Termux uses

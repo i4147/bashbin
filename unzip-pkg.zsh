@@ -3,8 +3,8 @@ setopt SH_WORD_SPLIT GLOB_SUBST
 unsetopt NOMATCH
 PKG_NAME="$1"
 PYTHON_VERSION="python3.12"
-SITE_PACKAGES="/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
-ZIP_DIR="/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
+SITE_PACKAGES="#!/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
+ZIP_DIR="#!/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'

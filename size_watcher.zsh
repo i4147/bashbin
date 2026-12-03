@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/zsh
 setopt SH_WORD_SPLIT GLOB_SUBST
 unsetopt NOMATCH
-TARGET_DIR="/data/data/com.termux/files/usr/lib/python3.12/site-packages"
+TARGET_DIR="#!/data/data/com.termux/files/usr/lib/python3.12/site-packages"
 THRESHOLD_MB=500
 CURRENT_SIZE=$(du -sm "$TARGET_DIR" | cut -f1)
 if [ "$CURRENT_SIZE" -gt "$THRESHOLD_MB" ]; then

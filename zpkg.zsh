@@ -1,10 +1,10 @@
 #!/data/data/com.termux/files/usr/bin/zsh
 setopt SH_WORD_SPLIT GLOB_SUBST
 unsetopt NOMATCH
-!/data/data/com.termux/files/usr/bin/zsh
+!#!/data/data/com.termux/files/usr/bin/zsh
 PYTHON_VERSION="python3.12"
-SITE_PACKAGES="/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
-ZIP_DIR="/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
+SITE_PACKAGES="#!/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
+ZIP_DIR="#!/data/data/com.termux/files/usr/lib/$PYTHON_VERSION/site-packages"
 CYAN='\033[0;96m'
 GREEN='\033[0;92m'
 YELLOW='\033[1;93m'
@@ -29,7 +29,7 @@ if [ -z "$PKG_PATH" ]; then
 	echo -e "${CYAN}Package $PKG_NAME not found!${NC}"
 	exit 1
 fi
-TMP_DIR="/data/data/com.termux/files/usr/tmp/zip-pkg$$"
+TMP_DIR="#!/data/data/com.termux/files/usr/tmp/zip-pkg$$"
 mkdir -p "$TMP_DIR"
 echo -e "${YELLOW}Step 1: Preparing $PKG_NAME...${NC}"
 if [[ "$PKG_PATH" == *".py" ]]; then

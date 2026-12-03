@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/zsh
 setopt SH_WORD_SPLIT GLOB_SUBST
 unsetopt NOMATCH
-PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+PREFIX="${PREFIX:-#!/data/data/com.termux/files/usr}"
 DAT_PATH="${DAT_PATH:-$PREFIX/share/xray}"
 JSON_PATH="${JSON_PATH:-$PREFIX/etc/xray}"
 LOG_PATH="${LOG_PATH:-$PREFIX/var/log/xray}"

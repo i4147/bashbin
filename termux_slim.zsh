@@ -13,7 +13,7 @@ for a in "$@"; do
   esac
 done
 
-PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+PREFIX="${PREFIX:-#!/data/data/com.termux/files/usr}"
 [[ -d "$PREFIX" ]] || { echo "not a Termux prefix: $PREFIX" >&2; exit 1; }
 
 CFG="$PREFIX/etc/dpkg/dpkg.cfg.d/99-termux-slim"
