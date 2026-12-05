@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-
 const DEFAULT_API_BASE = 'https://openapi.felo.ai';
 const DEFAULT_TIMEOUT_SEC = 300;
 const STREAM_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 const RECONNECT_DELAY_MS = 2000;
 const HIDDEN_TOOLS = new Set(['manage_outline']);
-
 function usage() {
     console.error(
         [
@@ -27,7 +25,6 @@ function usage() {
         ].join('\n')
     );
 }
-
 function parseArgs(argv) {
     const out = {
         query: '',
@@ -42,7 +39,6 @@ function parseArgs(argv) {
         verbose: false,
         help: false,
     };
-
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         if (a === '--help' || a === '-h') {
@@ -81,18 +77,14 @@ function parseArgs(argv) {
             out.query = a.trim();
         }
     }
-
     return out;
 }
-
 function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
-
 function getMessage(payload) {
     return payload?.message || payload?.error || payload?.msg || payload?.code || 'Unknown error';
 }
-
 function isApiError(payload) {
     const status = payload?.status;
     const code.sh = payload?.code;
@@ -100,7 +92,6 @@ function isApiError(payload) {
     if (typeof code.sh === 'string' && code.sh && code.toUpperCase() !== 'OK') return true;
     return false;
 }
-
 async function fetchJson(url, init, timeoutMs) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -122,9 +113,7 @@ async function fetchJson(url, init, timeoutMs) {
         clearTimeout(timer);
     }
 }
-
 // ── API ──
-
 async function createConversation(apiKey, apiBase, body, timeoutMs, threadId) {
     const url = threadId
         ? `${apiBase}/v2/conversations/${encodeURIComponent(threadId)}/follow_up`
@@ -146,9 +135,7 @@ async function createConversation(apiKey, apiBase, body, timeoutMs, threadId) {
     if (!data.stream_key) throw new Error('Unexpected response: missing stream_key');
     return data;
 }
-
 // ── SSE ──
-
 function extractToolParams(data) {
     const out = [];
     const tools = data?.tools;
@@ -159,7 +146,6 @@ function extractToolParams(data) {
     }
     return out;
 }
-
 function extractToolResults(data) {
     const out = [];
     const tools = data?.tools;
@@ -216,7 +202,6 @@ function extractToolResults(data) {
     }
     return out;
 }
-
 function dispatch(eventType, dataStr, callbacks) {
     const {onMessage, onToolCall, onToolResult} = callbacks;
     let payload = {};
@@ -227,7 +212,6 @@ function dispatch(eventType, dataStr, callbacks) {
             payload = {content: dataStr};
         }
     }
-
     switch (eventType) {
         case 'message':
             if (typeof payload.content === 'string') onMessage(payload.content);
@@ -270,7 +254,6 @@ function dispatch(eventType, dataStr, callbacks) {
             break;
     }
 }
-
 async function readSSE(url, apiKey, startOffset, callbacks) {
     const {onMessage, onDone, onEvent, onToolCall, onToolResult} = callbacks;
     const controller = new AbortController();
@@ -279,11 +262,9 @@ async function readSSE(url, apiKey, startOffset, callbacks) {
         if (idleTimer) clearTimeout(idleTimer);
         idleTimer = setTimeout(() => controller.abort(), STREAM_IDLE_TIMEOUT_MS);
     };
-
     const connectUrl = startOffset >= 0 ? `${url}?offset=${startOffset}` : url;
     let maxOffset = startOffset;
     let streamDone = false;
-
     try {
         const res = await fetch(connectUrl, {
             method: 'GET',
@@ -293,7 +274,6 @@ async function readSSE(url, apiKey, startOffset, callbacks) {
             },
             signal: controller.signal,
         });
-
         if (!res.ok) {
             const text = await res.text();
             let msg = text;
@@ -303,15 +283,12 @@ async function readSSE(url, apiKey, startOffset, callbacks) {
             } catch {}
             throw new Error(`HTTP ${res.status}: ${msg}`);
         }
-
         const reader = res.body?.getReader();
         if (!reader) throw new Error('No response body');
-
         const decoder = new TextDecoder();
         let buffer = '';
         let currentEvent = '';
         let currentData = undefined;
-
         const processEvent = (evt, data) => {
             if (!evt || data === undefined) return;
             let eventOffset = -1;
@@ -322,11 +299,8 @@ async function readSSE(url, apiKey, startOffset, callbacks) {
                     if (parsed.offset > maxOffset) maxOffset = parsed.offset;
                 }
             } catch {}
-
             if (eventOffset >= 0 && eventOffset <= startOffset) return;
-
             if (onEvent) onEvent(evt, data);
-
             if (evt === 'error') return; // server "not ready yet" signal, keep reading
             if (evt === 'done' || evt === 'completed' || evt === 'complete') {
                 streamDone = true;
@@ -335,17 +309,14 @@ async function readSSE(url, apiKey, startOffset, callbacks) {
             }
             dispatch(evt, data, {onMessage, onToolCall, onToolResult});
         };
-
         resetIdleTimer();
         while (true) {
             const {done, value} = await reader.read();
             resetIdleTimer();
             if (done) break;
-
             buffer += decoder.decode(value, {stream: true});
             const lines = buffer.split(/\r?\n/);
             buffer = lines.pop() ?? '';
-
             for (const line of lines) {
                 if (line.startsWith('event:')) {
                     processEvent(currentEvent, currentData);
@@ -360,7 +331,6 @@ async function readSSE(url, apiKey, startOffset, callbacks) {
                 }
             }
         }
-
         if (idleTimer) clearTimeout(idleTimer);
         processEvent(currentEvent, currentData);
     } catch (err) {
@@ -374,32 +344,24 @@ async function readSSE(url, apiKey, startOffset, callbacks) {
         }
         throw err;
     }
-
     return {maxOffset, streamDone, streamError: null};
 }
-
 async function consumeStream(apiKey, apiBase, streamKey, callbacks) {
     const url = `${apiBase}/v2/conversations/stream/${encodeURIComponent(streamKey)}`;
     let lastOffset = -1;
     const startTime = Date.now();
-
     while (true) {
         if (Date.now() - startTime > STREAM_IDLE_TIMEOUT_MS) {
             callbacks.onError('Stream timeout: no completion after ' + STREAM_IDLE_TIMEOUT_MS / 1000 + 's');
             return;
         }
-
         const result = await readSSE(url, apiKey, lastOffset, callbacks);
-
         if (result.streamDone) return;
         if (result.maxOffset > lastOffset) lastOffset = result.maxOffset;
-
         await sleep(RECONNECT_DELAY_MS);
     }
 }
-
 // ── Format helpers ──
-
 function formatTweet(tweet) {
     const info = tweet?.other_info || {};
     const author = info.author || {};
@@ -415,9 +377,7 @@ function formatTweet(tweet) {
     const statsStr = stats.length > 0 ? `  [${stats.join(' | ')}]` : '';
     return `  ${name} (${handle})${statsStr}\n  ${text}\n  ${link}`;
 }
-
 // ── Main ──
-
 async function main() {
     const args = parseArgs(process.argv.slice(2));
     if (args.help) {
@@ -428,7 +388,6 @@ async function main() {
         usage();
         process.exit(1);
     }
-
     const apiKey = process.env.FELO_API_KEY?.trim();
     if (!apiKey) {
         console.error(
@@ -439,17 +398,13 @@ async function main() {
         );
         process.exit(1);
     }
-
     const apiBase = (process.env.FELO_API_BASE?.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
     const timeoutMs = args.timeoutSec * 1000;
-
     // Build request body
     const body = {query: args.query.slice(0, 2000)};
     if (args.liveDocId) body.live_doc_short_id = args.liveDocId;
     if (args.acceptLanguage) body.accept_language = args.acceptLanguage;
-
     const threadId = args.threadId || undefined;
-
     // skill_id, selected_resource_ids, ext only for new conversations
     if (threadId && (args.skillId || args.selectedResourceIds.length || args.ext)) {
         process.stderr.write('Warning: --skill-id, --selected-resource-ids, --ext are ignored in follow-up mode.\n');
@@ -459,28 +414,22 @@ async function main() {
         if (args.selectedResourceIds.length) body.selected_resource_ids = args.selectedResourceIds;
         if (args.ext) body.ext = args.ext;
     }
-
     process.stderr.write(threadId ? 'SuperAgent: following up...\n' : 'SuperAgent: creating conversation...\n');
-
     const createData = await createConversation(apiKey, apiBase, body, timeoutMs, threadId);
     const {stream_key, thread_short_id, live_doc_short_id} = createData;
-
     if (args.verbose) {
         process.stderr.write(`Stream key: ${stream_key}\n`);
         process.stderr.write(`Thread ID: ${thread_short_id}\n`);
         process.stderr.write(`LiveDoc ID: ${live_doc_short_id}\n`);
     }
-
     const feloBase = (
         process.env.FELO_WEB_BASE?.trim() || apiBase.replace(/\/\/openapi-/, '//').replace(/\/\/openapi\./, '//')
     ).replace(/\/$/, '');
     const liveDocUrl = live_doc_short_id ? `${feloBase}/zh-Hans/livedoc/${live_doc_short_id}` : '';
-
     const chunks = [];
     const toolResults = [];
     const seenKeys = new Set();
     const isJson = args.json;
-
     const onToolCall = (item) => {
         if (isJson) return;
         const {name, params} = item;
@@ -506,7 +455,6 @@ async function main() {
             console.log(`  Params: ${JSON.stringify(params)}`);
         }
     };
-
     const onToolResult = (item) => {
         const LIVEDOC_TYPES = new Set(['document', 'ppt', 'html', 'discovery']);
         const key =
@@ -516,7 +464,6 @@ async function main() {
         if (seenKeys.has(key)) return;
         seenKeys.add(key);
         toolResults.push(item);
-
         if (isJson) return;
         if (item.type === 'image') {
             console.log(`[${item.title || 'Image'}](${item.image_url})`);
@@ -536,7 +483,6 @@ async function main() {
             }
         }
     };
-
     let streamError = null;
     const onEvent = args.verbose
         ? (eventType, dataStr) => {
@@ -544,7 +490,6 @@ async function main() {
               process.stderr.write(`[stream] data=${dataStr || ''}\n`);
           }
         : undefined;
-
     await consumeStream(apiKey, apiBase, stream_key, {
         onMessage: (content) => {
             chunks.push(content);
@@ -558,9 +503,7 @@ async function main() {
         onToolCall,
         onToolResult,
     });
-
     if (streamError) throw new Error(streamError);
-
     // Replace internal preview URLs in answer text with signed S3 URLs from tool results
     let answer = chunks.join('').trim();
     for (const r of toolResults) {
@@ -569,7 +512,6 @@ async function main() {
             answer = answer.split(previewUrl).join(r.image_url);
         }
     }
-
     if (isJson) {
         const images = toolResults.filter((r) => r.type === 'image');
         const discoveries = toolResults.filter((r) => r.type === 'discovery');
@@ -620,7 +562,6 @@ async function main() {
         );
     }
 }
-
 main().catch((err) => {
     console.error(`ERROR: ${err?.message || err}`);
     process.exit(1);

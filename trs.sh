@@ -1,0 +1,3 @@
+#!/data/data/com.termux/files/usr/bin/bash
+termux-reload-settings
+clear
