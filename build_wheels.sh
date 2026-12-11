@@ -1,18 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-#
-# build_wheels.sh — recursively build wheels for every Python project
-# under ROOT. For each project directory:
-#   1. Skip if dist/*.whl already exists.
-#   2. Try `setup.py bdist_wheel` (if setup.py exists).
-#   3. Fall back to `python -m build -w` (if pyproject.toml exists).
-# Builds run in parallel via xargs -P.
-#
-# Usage:
-#   ./build_wheels.sh [ROOT]         # default ROOT=.
-#   JOBS=8 ./build_wheels.sh .       # control parallelism
-#   PYTHON=python3 ./build_wheels.sh # pick interpreter
-#
 set -uo pipefail
+
 ROOT="${1:-.}"
 PYTHON="${PYTHON:-python}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
@@ -68,7 +56,6 @@ if [[ ${#dirs[@]} -eq 0 ]]; then
 fi
 echo "Found ${#dirs[@]} project director(ies) under '$ROOT' — running with JOBS=$JOBS"
 echo "----------------------------------------------------------------------"
-# Run workers in parallel without relying on Bash-only function export.
 printf '%s\0' "${dirs[@]}" |
 	xargs -0 -n1 -P "$JOBS" "$0" worker-build
 echo "----------------------------------------------------------------------"

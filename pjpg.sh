@@ -12,28 +12,42 @@ QUALITY=70
 DRY_RUN=0
 JOBS="$(command -v nproc >/dev/null && nproc || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --dry-run|-n) DRY_RUN=1; shift ;;
-    -j)           JOBS="$2"; shift 2 ;;
-    -h|--help)
-      echo "Usage: $0 [--dry-run] [-j N]"; exit 0 ;;
-    *) echo "Unknown arg: $1" >&2; exit 1 ;;
-  esac
+	case "$1" in
+	--dry-run | -n)
+		DRY_RUN=1
+		shift
+		;;
+	-j)
+		JOBS="$2"
+		shift 2
+		;;
+	-h | --help)
+		echo "Usage: $0 [--dry-run] [-j N]"
+		exit 0
+		;;
+	*)
+		echo "Unknown arg: $1" >&2
+		exit 1
+		;;
+	esac
 done
-command -v jpegoptim >/dev/null 2>&1 || { echo "jpegoptim not found" >&2; exit 1; }
+command -v jpegoptim >/dev/null 2>&1 || {
+	echo "jpegoptim not found" >&2
+	exit 1
+}
 echo "CWD: $(pwd)"
 echo "Quality: $QUALITY | strip-all | skip-if-larger | jobs: $JOBS | dry-run: $DRY_RUN"
 echo "------------------------------------------------------------"
 OPTS=(-m"${QUALITY}" --strip-all -q)
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  OPTS+=(-t)
+	OPTS+=(-t)
 else
-  OPTS+=(-o)
+	OPTS+=(-o)
 fi
 # -print0 / xargs -0: safe with spaces, quotes, newlines in filenames.
 # -P "$JOBS": run up to N jpegoptim processes concurrently.
 # Each invocation gets one file, so progress/logging stays per-file.
-find . -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) -print0 \
-  | xargs -0 -n1 -P"$JOBS" jpegoptim "${OPTS[@]}"
+find . -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) -print0 |
+	xargs -0 -n1 -P"$JOBS" jpegoptim "${OPTS[@]}"
 echo "------------------------------------------------------------"
 echo "Done."

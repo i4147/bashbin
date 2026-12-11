@@ -1,26 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# ──────────────────────────────────────────────────────────────────────────────
-#  setup_github_ssh.sh ─ Multi‑account GitHub SSH bootstrapper
-#
-#  Usage:
-#     ./setup_github_ssh.sh <account-label>
-#
-#  Each <account‑label> gets:
-#     • A separate key:   ~/.ssh/id_ed25519_<label>
-#     • A host alias:     github-<label>   (so clone via git@github-<label>:...)
-#
-#  Automatic key upload:
-#     1. Generate a Personal Access Token (PAT) with the **admin:public_key** scope
-#        – Classic PAT:  https://github.com/settings/tokens
-#        – Fine‑grained: Settings ➜ Developer settings ➜ Personal access tokens
-#     2. Either:
-#        • export GITHUB_TOKEN="ghp_xxx"  (before running), or
-#        • Paste the token when prompted.
-#
-#  The token is **not persisted**; it's used once for the API call.
-# ──────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
-# Escape paths for SSH config (convert backslashes to slashes, escape spaces)
 escape_path_for_ssh_config() {
 	local path="$1"
 	path="${path//\\//}"  # Backslash to forward slash

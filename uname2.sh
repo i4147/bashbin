@@ -4,7 +4,7 @@
 REAL_UNAME=#!/data/data/com.termux/files/usr/bin/uname
 # If no args, uname defaults to -s
 if [ $# -eq 0 ]; then
-    set -- -s
+	set -- -s
 fi
 out=$("$REAL_UNAME" "$@")
 uname_status=$?
