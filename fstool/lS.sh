@@ -1,4 +1,4 @@
-/#!/data/data/com.termux/files/usr/bin/bash
+#!/data/data/com.termux/files/usr/bin/bash
 if [ -d "$1" ]; then
 	dir="$1"
 	cd "$dir"
